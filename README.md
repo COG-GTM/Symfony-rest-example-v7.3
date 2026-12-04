@@ -39,6 +39,8 @@ php bin/console doctrine:migrations:migrate -n
 php bin/console doctrine:fixtures:load -n
 ```
 
+`doctrine:fixtures:load -n` empties the tables before loading, so rerunning it deletes any posts and comments you created.
+
 Run the application
 
 ```
@@ -47,7 +49,7 @@ symfony server:start
 
 The API is served at http://127.0.0.1:8000, for example `curl http://127.0.0.1:8000/posts`.
 
-Run the tests (the database must be running and migrated).
+Run the tests (the database must be running, migrated and loaded with the sample data: the post-list test expects the fixture post).
 
 ```
 php bin/phpunit --no-coverage
