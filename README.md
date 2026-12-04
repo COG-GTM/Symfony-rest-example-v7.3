@@ -13,7 +13,7 @@ Go to the [online docs](https://hantsy.github.io/symfony-rest-sample/) to read t
 
 Prerequisites:
 
-* PHP 8.4 or newer with the `ctype`, `iconv`, `intl`, `mbstring`, `pdo_pgsql`, `phar`, `tokenizer`, `dom`, `xml` and `xmlwriter` extensions (on Debian/Ubuntu `phar` and `tokenizer` are built in and the last three come in the `php8.4-xml` package). PHP 8.3 is not enough: `config/packages/doctrine.yaml` enables native lazy objects, and `composer install` stops with "Using native lazy objects requires PHP 8.4 or higher".
+* PHP 8.4 or newer with the `ctype`, `iconv`, `intl`, `mbstring`, `pdo_pgsql`, `phar`, `tokenizer`, `dom`, `xml` and `xmlwriter` extensions (on Debian/Ubuntu `phar` and `tokenizer` come with `php8.4-cli` and the last three come in the `php8.4-xml` package). PHP 8.3 is not enough: `config/packages/doctrine.yaml` enables native lazy objects, and `composer install` stops with "Using native lazy objects requires PHP 8.4 or higher".
 * [Composer](https://getcomposer.org/download/) 2.1 or newer (Symfony Flex needs Composer plugin API 2.1), plus `unzip` or the PHP `zip` extension to unpack the downloaded packages
 * Docker with Docker Compose v2.1.1 or newer (for `up --wait`)
 * [Symfony CLI](https://symfony.com/download)
