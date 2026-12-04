@@ -24,11 +24,13 @@ Install the dependencies.
 composer install
 ```
 
-Start a Postgres database. The Compose service is named `database` and listens on `localhost:5432`, which is what `DATABASE_URL` in `.env` points at.
+Start a Postgres database. The Compose service is named `database` and listens on `localhost:5432`, which is what `DATABASE_URL` in `.env` points at. `--wait` returns once the database passes its health check, so the next step does not race its startup.
 
 ```
-docker compose up -d database
+docker compose up -d --wait database
 ```
+
+The port is published on all host interfaces with the default credentials from `compose.yaml`, so only run this on a trusted network.
 
 Create the schema and load the sample data.
 
