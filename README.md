@@ -11,10 +11,30 @@ Go to the [online docs](https://hantsy.github.io/symfony-rest-sample/) to read t
 
 ## Build 
 
-Start a Postgres database.
+Prerequisites:
+
+* PHP 8.4 or newer with the `ctype`, `iconv`, `intl`, `mbstring`, `pdo_pgsql` and `xml` extensions. PHP 8.3 is not enough: `config/packages/doctrine.yaml` enables native lazy objects, and `composer install` stops with "Using native lazy objects requires PHP 8.4 or higher".
+* [Composer](https://getcomposer.org/download/) 2
+* Docker with Docker Compose v2
+* [Symfony CLI](https://symfony.com/download)
+
+Install the dependencies.
 
 ```
-docker compose up postgres
+composer install
+```
+
+Start a Postgres database. The Compose service is named `database` and listens on `localhost:5432`, which is what `DATABASE_URL` in `.env` points at.
+
+```
+docker compose up -d database
+```
+
+Create the schema and load the sample data.
+
+```
+php bin/console doctrine:migrations:migrate -n
+php bin/console doctrine:fixtures:load -n
 ```
 
 Run the application
@@ -22,6 +42,16 @@ Run the application
 ```
 symfony server:start
 ```
+
+The API is served at http://127.0.0.1:8000, for example `curl http://127.0.0.1:8000/posts`.
+
+Run the tests (the database must be running and migrated).
+
+```
+php bin/phpunit --no-coverage
+```
+
+`composer test` also writes coverage reports, so without Xdebug or PCOV installed it stops with "No tests executed!".
 
 ## Resources
 
