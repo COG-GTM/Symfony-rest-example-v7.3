@@ -9,9 +9,6 @@ use Doctrine\Migrations\AbstractMigration;
 
 final class Version20261205000000 extends AbstractMigration
 {
-    // resolved through search_path, like the unqualified CREATE/DROP below
-    private const EXISTING_INDEX = "SELECT CASE WHEN i.indrelid <> 'post'::regclass THEN 'other' WHEN i.indisvalid THEN 'valid' ELSE 'invalid' END FROM pg_index i WHERE i.indexrelid = to_regclass('idx_post_created_at')";
-
     public function getDescription(): string
     {
         return 'Index post.created_at for the newest-first post list';
@@ -25,21 +22,41 @@ final class Version20261205000000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // keeps a valid index schema:update already built; rebuilds an invalid one left by an interrupted concurrent build
-        $existing = $this->connection->fetchOne(self::EXISTING_INDEX);
-        $this->abortIf($existing === 'other', 'idx_post_created_at already exists on a table other than post');
-        if ($existing === 'valid') {
+        // keeps a matching index schema:update already built; rebuilds an invalid one left by an interrupted concurrent build
+        $existing = $this->existingIndex();
+        $this->abortIf($existing !== false && $existing['state'] === 'other', 'idx_post_created_at exists in post\'s schema but is not a btree on post (created_at)');
+        if ($existing !== false && $existing['state'] === 'valid') {
             return;
         }
-        if ($existing === 'invalid') {
-            $this->addSql('DROP INDEX CONCURRENTLY idx_post_created_at');
+        if ($existing !== false) {
+            $this->addSql('DROP INDEX CONCURRENTLY ' . $existing['name']);
         }
         $this->addSql('CREATE INDEX CONCURRENTLY idx_post_created_at ON post (created_at)');
     }
 
     public function down(Schema $schema): void
     {
-        $this->abortIf($this->connection->fetchOne(self::EXISTING_INDEX) === 'other', 'idx_post_created_at belongs to a table other than post');
-        $this->addSql('DROP INDEX CONCURRENTLY IF EXISTS idx_post_created_at');
+        $existing = $this->existingIndex();
+        $this->abortIf($existing !== false && $existing['state'] === 'other', 'idx_post_created_at exists in post\'s schema but is not a btree on post (created_at)');
+        if ($existing !== false) {
+            $this->addSql('DROP INDEX CONCURRENTLY ' . $existing['name']);
+        }
+    }
+
+    // looks in post's own schema, where CREATE INDEX puts it; no row when post does not exist yet (fresh database, dry run)
+    private function existingIndex(): array|false
+    {
+        return $this->connection->fetchAssociative(
+            "SELECT quote_ident(n.nspname) || '.idx_post_created_at' AS name,
+                    CASE WHEN i.indrelid <> to_regclass('post') THEN 'other'
+                         WHEN NOT i.indisvalid THEN 'invalid'
+                         WHEN pg_get_indexdef(c.oid) LIKE '% USING btree (created_at)' THEN 'valid'
+                         ELSE 'other' END AS state
+             FROM pg_class c
+             JOIN pg_index i ON i.indexrelid = c.oid
+             JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE c.relname = 'idx_post_created_at'
+               AND c.relnamespace = (SELECT relnamespace FROM pg_class WHERE oid = to_regclass('post'))"
+        );
     }
 }
