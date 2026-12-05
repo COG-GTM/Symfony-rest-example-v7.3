@@ -12,12 +12,16 @@ use Doctrine\ORM\Mapping\CustomIdGenerator;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
+use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\ManyToMany;
 use Doctrine\ORM\Mapping\OneToMany;
 use Symfony\Bridge\Doctrine\IdGenerator\UuidGenerator;
 use Symfony\Component\Uid\Uuid;
 
 #[Entity(repositoryClass: PostRepository::class)]
+// serves the post list's ORDER BY created_at DESC LIMIT/OFFSET without sorting the whole table
+// base quirk kept: the list has no tiebreaker, so posts sharing a created_at second can come back in any order across pages
+#[Index(name: "idx_post_created_at", columns: ["created_at"])]
 class Post
 {
     #[Id]
