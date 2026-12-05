@@ -22,6 +22,8 @@ final class Version20261205000000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        // clears an invalid index left by an interrupted concurrent build, or one schema:update already created
+        $this->addSql('DROP INDEX CONCURRENTLY IF EXISTS idx_post_created_at');
         $this->addSql('CREATE INDEX CONCURRENTLY idx_post_created_at ON post (created_at)');
     }
 
